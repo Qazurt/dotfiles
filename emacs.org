@@ -47,13 +47,19 @@ C-z можно использовать как префикс своих ком�
 
 #+begin_src emacs-lisp :tangle no
   (global-unset-key (kbd "C-z"))
+
+  ;; Отключаем зум шрифта на Ctrl + wheel
+  (global-set-key (kbd "<C-wheel-up>") nil)
+  (global-set-key (kbd "<C-wheel-down>") nil)
+  (global-set-key (kbd "<C-mouse-4>") nil)
+  (global-set-key (kbd "<C-mouse-5>") nil)
 #+end_src
 
 #+begin_src emacs-lisp
   (cua-mode 1)
 
-  (defun my-ctrl-t ()
-    "C-t вместо C-x для CUA mode"
+  (defun my-ctrl-x ()
+    "вместо C-x для CUA mode"
     (interactive)
     (if (use-region-p)
         (let ((c-x-event (aref (kbd "C-S-x") 0)))
@@ -61,10 +67,10 @@ C-z можно использовать как префикс своих ком�
       (let ((c-x-event (aref (kbd "C-x") 0)))
         (setq unread-command-events (nconc (list c-x-event) unread-command-events)))))
 
-  (global-set-key (kbd "C-t") 'my-ctrl-t)
+  (global-set-key (kbd "C-d") 'my-ctrl-x)
 
-  (defun my-ctrl-b ()
-    "C-b вместо C-c для CUA mode"
+  (defun my-ctrl-c ()
+    "вместо C-c для CUA mode"
     (interactive)
     (if (use-region-p)
         (let ((c-x-event (aref (kbd "C-S-c") 0)))
@@ -72,7 +78,7 @@ C-z можно использовать как префикс своих ком�
       (let ((c-x-event (aref (kbd "C-c") 0)))
         (setq unread-command-events (nconc (list c-x-event) unread-command-events)))))
 
-  (global-set-key (kbd "C-b") 'my-ctrl-b)
+  (global-set-key (kbd "C-t") 'my-ctrl-c)
 #+end_src
 
 #+begin_src emacs-lisp
@@ -83,6 +89,8 @@ C-z можно использовать как префикс своих ком�
   (global-set-key (kbd "C->") 'other-window)
   (global-set-key (kbd "C-<") 'other-window)
 
+  (global-set-key (kbd "C-b") 'switch-to-buffer)
+
   (global-set-key (kbd "C-0") 'delete-window)
   (global-set-key (kbd "C-1") #'delete-other-windows)
   (global-set-key (kbd "C-2") #'split-window-vertically)
@@ -90,7 +98,6 @@ C-z можно использовать как префикс своих ком�
   (global-set-key (kbd "M-0") 'delete-frame)
   (global-set-key (kbd "M-1") #'delete-other-frames)
   (global-set-key (kbd "M-2") #'make-frame-command)
-
 #+end_src
 
 #+begin_src emacs-lisp
@@ -633,9 +640,9 @@ xfontsel для просмотра доступных шрифтов
           (set-face-attribute 'fixed-pitch nil :font "-*-terminus-bold-r-normal-*-24-*-*-*-*-*-iso10646-*" :height 1.0)
           (set-face-attribute 'variable-pitch nil :font "-*-terminus-bold-r-normal-*-24-*-*-*-*-*-iso10646-*" :height 1.0))
       (progn
-        (set-face-attribute 'default nil :font "-*-terminus-bold-r-normal-*-28-*-*-*-*-*-iso10646-*")
-        (set-face-attribute 'fixed-pitch nil :font "-*-terminus-bold-r-normal-*-28-*-*-*-*-*-iso10646-*" :height 1.0)
-        (set-face-attribute 'variable-pitch nil :font "-*-terminus-bold-r-normal-*-28-*-*-*-*-*-iso10646-*" :height 1.0))))
+        (set-face-attribute 'default nil :font "-*-terminus-medium-r-normal-*-28-*-*-*-*-*-iso10646-*")
+        (set-face-attribute 'fixed-pitch nil :font "-*-terminus-medium-r-normal-*-28-*-*-*-*-*-iso10646-*" :height 1.0)
+        (set-face-attribute 'variable-pitch nil :font "-*-terminus-medium-r-normal-*-28-*-*-*-*-*-iso10646-*" :height 1.0))))
 #+end_src
 
 #+begin_src emacs-lisp :tangle no
@@ -1006,6 +1013,12 @@ org-reload для перезагрузки после изменения кон�
           '((sequence "TODO(t)" "NEXT(n!)" "WAITING(w!)" "|" "CANSELLED(c!)" "DONE(d!)"))))
 
   (setq org-fontify-emphasized-text nil)
+
+  (org-babel-do-load-languages 'org-babel-load-languages
+                               '(
+                                 (shell . t)
+                                 )
+                               )
 #+end_src
 
 * Dired
@@ -1580,7 +1593,7 @@ https://www.reddit.com/r/emacs/comments/1eyrc23/what_are_you_using_for_php_devel
 (add-hook 'xref-backend-functions #'dumb-jump-xref-activate)
 (setq xref-show-definitions-function #'xref-show-definitions-completing-read)
 #+end_src
-* Мои функции
+* My functions
 ** Aitunnel.ru
 #+begin_src emacs-lisp
 
@@ -2003,6 +2016,17 @@ universal argument, DIRECTORY and GLOB are prompted for as well."
            "*.php")
         (message "No name under cursor"))))
 
+  (defun my/grep-php-class-in-vendor-project ()
+    "Поиск класса в vendor по имени под курсором."
+    (interactive)
+    (let ((word (current-word)))
+      (if word
+          (my/grep
+           (concat "class.*\\s*" word)
+           (concat (my/project-root) "/vendor")
+           "*.php")
+        (message "No name under cursor"))))
+
   (defun my/grep-text-input-current-file (term)
     "Поиск в текущем файле введенного текста."
     (interactive "sПоиск в файле: ")
@@ -2018,6 +2042,7 @@ universal argument, DIRECTORY and GLOB are prompted for as well."
       ("u" "std func at cursor" my/grep-php-standard-func-under-cusor)
       ("m" "project func at cursor" my/grep-php-func-under-cursor-in-project)
       ("c" "project class at cursor" my/grep-php-class-under-cursor-in-project)
+      ("v" "vendor class at cursor" my/grep-php-class-in-vendor-project)
       ]
      ["Text"
       ("t" "word at cursor current file" my/grep-word-under-cursor-current-file)
