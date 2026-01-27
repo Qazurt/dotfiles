@@ -1,5 +1,5 @@
 #+PROPERTY: header-args :tangle "~/.emacs.d/init.el" :comments yes :results silent
-#+STARTUP: overview
+;;#+STARTUP: overview
 
 * Заголовок
 
@@ -98,6 +98,8 @@ C-z можно использовать как префикс своих ком�
   (global-set-key (kbd "M-0") 'delete-frame)
   (global-set-key (kbd "M-1") #'delete-other-frames)
   (global-set-key (kbd "M-2") #'make-frame-command)
+
+  (global-set-key (kbd "C-b") 'switch-to-buffer)
 #+end_src
 
 #+begin_src emacs-lisp
@@ -1964,94 +1966,75 @@ universal argument, DIRECTORY and GLOB are prompted for as well."
 #+end_src
 
 #+begin_src emacs-lisp
-  (defun my/grep-php-standard-func (term)
+  (defun my/grep-php-standard-func ()
     "поиск в стандартных php функциях"
-    (interactive "sИмя функции: ")
-    (my/grep
-     (concat "function.*\\s*" term ".*\\(")
-     "/home/user/p/php_test/vendor/jetbrains/phpstorm-stubs/standard/"
-     "*.php"))
-
-  (defun my/grep-php-standard-func-under-cusor ()
-    "Поиск в стандартных фунциях имени под курсором."
     (interactive)
-    (let ((word (current-word)))
-      (if word
-          (my/grep
-           (concat "function.*\\s*" word ".*\\(")
-           "/home/user/p/php_test/vendor/jetbrains/phpstorm-stubs/standard/"
-           "*.php")
-        (message "No word under cursor"))))
+    (let ((input-text
+           (if (region-active-p)
+               (buffer-substring-no-properties (region-beginning) (region-end))
+             (read-string "Search: "))))
+      (my/grep
+       (concat "function.*\\s*" input-text ".*\\(")
+       "/home/user/p/php_test/vendor/jetbrains/phpstorm-stubs/standard/"
+       "*.php")))
 
-  (defun my/grep-word-under-cursor-current-file ()
-    "Поиск в текущем файле слова под курсором"
+  (defun my/grep-in-current-file ()
+    "Поиск в текущем файле"
     (interactive)
     (let ((current-file (buffer-file-name))
-          (word (current-word)))
+          (input-text
+           (if (region-active-p)
+               (buffer-substring-no-properties (region-beginning) (region-end))
+             (read-string "Search: "))))
       (if current-file
           (my/grep
-           (replace-regexp-in-string "\\$" "\\\\$" word)
+           (replace-regexp-in-string "\\$" "\\\\$" input-text)
            (file-name-directory (buffer-file-name))
            (file-name-nondirectory (buffer-file-name))))))
 
-  (defun my/grep-php-func-under-cursor-in-project ()
-    "Поиск функции/метода в проекте по имени под курсором."
+  (defun my/grep-php-func-class-in-project ()
+    "Поиск функции/метода/класса в проекте."
     (interactive)
-    (let ((word (current-word)))
-      (if word
+    (let ((input-text
+           (if (region-active-p)
+               (buffer-substring-no-properties (region-beginning) (region-end))
+             (read-string "Search: "))))
+      (if input-text
           (my/grep
-           (concat "function.*\\s*" word ".*\\(")
+           (concat "function.*\\s*" input-text ".*\\(|class.*" input-text)
            (my/project-root)
            "*.php")
         (message "No name under cursor"))))
 
-  (defun my/grep-php-class-under-cursor-in-project ()
-    "Поиск класса в проекте по имени под курсором."
+  (defun my/grep-php-func-class-in-vendor ()
+    "Поиск функции/метода/класса в vendor."
     (interactive)
-    (let ((word (current-word)))
-      (if word
+    (let ((input-text
+           (if (region-active-p)
+               (buffer-substring-no-properties (region-beginning) (region-end))
+             (read-string "Search: "))))
+      (if input-text
           (my/grep
-           (concat "class.*\\s*" word)
-           (my/project-root)
-           "*.php")
-        (message "No name under cursor"))))
-
-  (defun my/grep-php-class-in-vendor-project ()
-    "Поиск класса в vendor по имени под курсором."
-    (interactive)
-    (let ((word (current-word)))
-      (if word
-          (my/grep
-           (concat "class.*\\s*" word)
+           (concat "function.*\\s*" input-text ".*\\(|class.*" input-text)
            (concat (my/project-root) "/vendor")
            "*.php")
         (message "No name under cursor"))))
-
-  (defun my/grep-text-input-current-file (term)
-    "Поиск в текущем файле введенного текста."
-    (interactive "sПоиск в файле: ")
-    (my/grep
-     term
-     (file-name-directory (buffer-file-name))
-     (file-name-nondirectory (buffer-file-name))))
 
   (transient-define-prefix my/transient-grep ()
     "Transient menu for my grep functions."
     [["PHP"
       ("s" "std func" my/grep-php-standard-func)
-      ("u" "std func at cursor" my/grep-php-standard-func-under-cusor)
-      ("m" "project func at cursor" my/grep-php-func-under-cursor-in-project)
-      ("c" "project class at cursor" my/grep-php-class-under-cursor-in-project)
-      ("v" "vendor class at cursor" my/grep-php-class-in-vendor-project)
+      ("m" "project func/class" my/grep-php-func-class-in-project)
+      ("v" "vendor func/class" my/grep-php-func-class-in-vendor)
       ]
      ["Text"
-      ("t" "word at cursor current file" my/grep-word-under-cursor-current-file)
-      ("i" "input in current file" my/grep-text-input-current-file)
+      ("t" "any text in current file" my/grep-in-current-file)
       ]
      ])
 
   (global-set-key (kbd "<f3>") 'my/transient-grep)
 #+end_src
+
 ** folding
 https://stackoverflow.com/questions/1085170/how-to-achieve-code-folding-effects-in-emacs
 #+begin_src emacs-lisp
