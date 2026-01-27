@@ -52,8 +52,8 @@ C-z можно использовать как префикс своих ком�
 #+begin_src emacs-lisp
   (cua-mode 1)
 
-  (defun my-ctrl-t ()
-    "C-t вместо C-x для CUA mode"
+  (defun my-ctrl-x ()
+    "вместо C-x для CUA mode"
     (interactive)
     (if (use-region-p)
         (let ((c-x-event (aref (kbd "C-S-x") 0)))
@@ -61,10 +61,10 @@ C-z можно использовать как префикс своих ком�
       (let ((c-x-event (aref (kbd "C-x") 0)))
         (setq unread-command-events (nconc (list c-x-event) unread-command-events)))))
 
-  (global-set-key (kbd "C-t") 'my-ctrl-t)
+  (global-set-key (kbd "C-d") 'my-ctrl-x)
 
-  (defun my-ctrl-b ()
-    "C-b вместо C-c для CUA mode"
+  (defun my-ctrl-c ()
+    "вместо C-c для CUA mode"
     (interactive)
     (if (use-region-p)
         (let ((c-x-event (aref (kbd "C-S-c") 0)))
@@ -72,7 +72,7 @@ C-z можно использовать как префикс своих ком�
       (let ((c-x-event (aref (kbd "C-c") 0)))
         (setq unread-command-events (nconc (list c-x-event) unread-command-events)))))
 
-  (global-set-key (kbd "C-b") 'my-ctrl-b)
+  (global-set-key (kbd "C-t") 'my-ctrl-c)
 #+end_src
 
 #+begin_src emacs-lisp
@@ -91,6 +91,7 @@ C-z можно использовать как префикс своих ком�
   (global-set-key (kbd "M-1") #'delete-other-frames)
   (global-set-key (kbd "M-2") #'make-frame-command)
 
+  (global-set-key (kbd "C-b") 'switch-to-buffer)
 #+end_src
 
 #+begin_src emacs-lisp
