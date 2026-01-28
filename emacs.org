@@ -1971,7 +1971,10 @@ universal argument, DIRECTORY and GLOB are prompted for as well."
     (interactive)
     (let ((input-text
            (if (region-active-p)
-               (buffer-substring-no-properties (region-beginning) (region-end))
+               (concat
+                "\\b"
+                (buffer-substring-no-properties (region-beginning) (region-end))
+                "\\b")
              (read-string "Search: "))))
       (my/grep
        (concat "function.*\\s*" input-text ".*\\(")
@@ -1984,7 +1987,10 @@ universal argument, DIRECTORY and GLOB are prompted for as well."
     (let ((current-file (buffer-file-name))
           (input-text
            (if (region-active-p)
-               (buffer-substring-no-properties (region-beginning) (region-end))
+               (concat
+                "\\b"
+                (buffer-substring-no-properties (region-beginning) (region-end))
+                "\\b")
              (read-string "Search: "))))
       (if current-file
           (my/grep
@@ -1997,7 +2003,10 @@ universal argument, DIRECTORY and GLOB are prompted for as well."
     (interactive)
     (let ((input-text
            (if (region-active-p)
-               (buffer-substring-no-properties (region-beginning) (region-end))
+               (concat
+                "\\b"
+                (buffer-substring-no-properties (region-beginning) (region-end))
+                "\\b")
              (read-string "Search: "))))
       (if input-text
           (my/grep
@@ -2011,7 +2020,10 @@ universal argument, DIRECTORY and GLOB are prompted for as well."
     (interactive)
     (let ((input-text
            (if (region-active-p)
-               (buffer-substring-no-properties (region-beginning) (region-end))
+               (concat
+                "\\b"
+                (buffer-substring-no-properties (region-beginning) (region-end))
+                "\\b")
              (read-string "Search: "))))
       (if input-text
           (my/grep
@@ -2049,6 +2061,77 @@ again will unset 'selective-display' by setting it to 0."
     (set-selective-display (or level (1+ (current-column))))))
 
 (global-set-key (kbd "C-c f") 'my/set-selective-display-dlw)
+#+end_src
+** View mode
+https://www.emacs.dyerdwelling.family/emacs/20250731123820-emacs--discovering-view-mode-emacss-hidden-modal-editing-gem/
+#+begin_src emacs-lisp
+;; Enable view-mode for files by default
+(add-hook 'find-file-hook
+          (lambda ()
+            (unless (or (derived-mode-p 'dired-mode))
+              (view-mode 1))))
+
+;; Enable view-mode when entering read-only
+(setq view-read-only t)
+
+;; Enhanced keybindings
+(with-eval-after-load 'view
+  ;; More Emacs-ish keys
+
+  ;; Navigation
+  (define-key view-mode-map (kbd "n") 'next-line)
+  (define-key view-mode-map (kbd "p") 'previous-line)
+  (define-key view-mode-map (kbd "f") 'forward-char)
+  (define-key view-mode-map (kbd "b") 'backward-char)
+
+  ;; Beginning/end of line
+  (define-key view-mode-map (kbd "a") 'beginning-of-line)
+  (define-key view-mode-map (kbd "e") 'end-of-line)
+
+  ;; Vim-ish keys
+
+  ;; Quick exit to edit mode
+  (define-key view-mode-map (kbd "i") 'View-exit)
+  (define-key view-mode-map (kbd "j") 'next-line)
+  (define-key view-mode-map (kbd "k") 'previous-line)
+  (define-key view-mode-map (kbd "h") 'backward-char)
+  (define-key view-mode-map (kbd "l") 'forward-char)
+
+  ;; Page movement
+  (define-key view-mode-map (kbd "u") '(lambda()
+                                         (interactive)
+                                         (View-scroll-page-backward 3)))
+  (define-key view-mode-map (kbd "d") '(lambda()
+                                         (interactive)
+                                         (View-scroll-page-forward 3)))
+
+  ;; Beginning/end of line (Vim style)
+  (define-key view-mode-map (kbd "0") 'beginning-of-line)
+  (define-key view-mode-map (kbd "$") 'end-of-line)
+
+  ;; Beginning/end of buffers
+  (define-key view-mode-map (kbd "g") 'beginning-of-buffer)
+  (define-key view-mode-map (kbd "G") 'end-of-buffer)
+
+  ;; Other bespoke bindings
+  (define-key view-mode-map (kbd ";") 'other-window)
+
+  (define-key view-mode-map (kbd "SPC") 'nil))
+
+;; Quick toggle keys
+(global-set-key (kbd "C-<escape>") 'view-mode)
+(global-set-key (kbd "C-<tab>") 'view-mode)
+
+;; Optional: return to view-mode after saving
+;;(add-hook 'after-save-hook
+;;          (lambda ()
+;;            (when (and buffer-file-name (not view-mode))
+;;              (view-mode 1))))
+
+;; Visual feedback - box cursor in view mode, bar when editing
+(add-hook 'view-mode-hook
+          (defun view-mode-hookee+ ()
+            (setq cursor-type (if view-mode 'box 'bar))))
 #+end_src
 * Локальные переменные
 
