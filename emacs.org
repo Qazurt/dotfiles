@@ -1,5 +1,5 @@
 #+PROPERTY: header-args :tangle "~/.emacs.d/init.el" :comments yes :results silent
-;;#+STARTUP: overview
+#+STARTUP: overview
 
 * Заголовок
 
@@ -123,7 +123,7 @@ C-z можно использовать как префикс своих ком�
 #+end_src
 ** early-init.el
 Сомнительные оптимизации
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle ~/.emacs.d/early-init.el
   ;; Delay garbage collection while Emacs is booting
 (setq gc-cons-threshold most-positive-fixnum
 	  gc-cons-percentage 0.6)
@@ -546,6 +546,10 @@ Hippie-expand дополняет слова из многих источнико
 #+begin_src emacs-lisp
   (setq split-height-threshold nil)
   (setq split-width-threshold 120)
+#+end_src
+** Ediff
+#+begin_src emacs-lisp
+(setq ediff-window-setup-function 'ediff-setup-windows-plain)
 #+end_src
 * Packages
 
