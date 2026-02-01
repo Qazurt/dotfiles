@@ -489,13 +489,19 @@ Dabbrev дополнение слов из всех открытых буфер�
 
 Hippie-expand дополняет слова из многих источников включая dabbrev, пути, lisp symbols.
 #+begin_src emacs-lisp
-  (use-package hippie-exp
-    :config
-    (global-set-key [remap dabbrev-expand] 'hippie-expand)
-    ;;(delete 'try-expand-line hippie-expand-try-functions-list)
-    ;;(delete 'try-complete-lisp-symbol-partially hippie-expand-try-functions-list)
-    ;;(delete 'try-complete-lisp-symbol hippie-expand-try-functions-list)
-    )
+  (global-set-key (kbd "M-/") 'hippie-expand)
+
+  (setq hippie-expand-try-functions-list
+        '(try-expand-dabbrev
+          try-expand-dabbrev-all-buffers
+          try-expand-all-abbrevs
+          try-complete-file-name-partially
+          try-complete-file-name
+          try-expand-line
+          try-expand-list
+          try-complete-lisp-symbol-partially
+          try-complete-lisp-symbol
+          try-expand-dabbrev-from-kill))
 #+end_src
 ** Буфер обмена
 #+begin_src emacs-lisp
@@ -1058,17 +1064,24 @@ org-reload для перезагрузки после изменения кон�
 #+end_src
 * Abbrevs
 #+begin_src emacs-lisp
-(add-hook 'prog-mode-hook 'abbrev-mode)
-(add-hook 'text-mode-hook 'abbrev-mode)
+  (add-hook 'prog-mode-hook 'abbrev-mode)
+  (add-hook 'text-mode-hook 'abbrev-mode)
 
-;; название таблиц M-x edit-abbrev
-(define-abbrev-table 'global-abbrev-table
-  '(
-	("зрз" "php")
-	("уьфсы" "emacs")
-	("реьд" "html")
-	("ыйд" "sql")
-	))
+  ;; название таблиц M-x edit-abbrev
+  (define-abbrev-table 'global-abbrev-table
+    '(
+  	("зрз" "php")
+  	("уьфсы" "emacs")
+  	("реьд" "html")
+  	("ыйд" "sql")
+  	)
+    )
+  (define-abbrev-table 'org-mode-abbrev-table
+    '(
+      ("sr" "#+begin_src\n\n#+end_src")
+      ("srb" "#+begin_src bash\n\n#+end_src")
+      )
+    )
 #+end_src
 * Icomplete
 #+begin_src emacs-lisp
