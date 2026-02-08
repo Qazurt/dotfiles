@@ -86,18 +86,19 @@ C-z можно использовать как префикс своих ком�
 #+end_src
 
 #+begin_src emacs-lisp
-  (global-set-key (kbd "C->") 'other-window)
-  (global-set-key (kbd "C-<") 'other-window)
-
   (global-set-key (kbd "C-b") 'switch-to-buffer)
 
   (global-set-key (kbd "C-0") 'delete-window)
   (global-set-key (kbd "C-1") #'delete-other-windows)
   (global-set-key (kbd "C-2") #'split-window-vertically)
   (global-set-key (kbd "C-3") #'split-window-horizontally)
+  (global-set-key (kbd "C-9") #'other-window)
+
   (global-set-key (kbd "M-0") 'delete-frame)
   (global-set-key (kbd "M-1") #'delete-other-frames)
   (global-set-key (kbd "M-2") #'make-frame-command)
+  (global-set-key (kbd "M-3") #'make-frame-command)
+  (global-set-key (kbd "M-9") #'other-frame)
 
   (global-set-key (kbd "C-b") 'switch-to-buffer)
 #+end_src
@@ -240,7 +241,7 @@ xcape -e 'Shift_L=Control_L|Alt_R|9'
 добавить в ~/.xsessionrc
 
 #+begin_src bash :tangle ~/.xsessionrc :comments no
-PATH=/home/user/.local/bin:/home/user/.local/ungoogled-chromium:$PATH
+#PATH=/home/user/.local/bin:/home/user/.local/ungoogled-chromium:$PATH
 xrdb ~/.Xresources
 
 xcape -e 'Shift_R=Control_L|Alt_R|0'
@@ -1349,7 +1350,7 @@ https://www.reddit.com/r/emacs/comments/1eyrc23/what_are_you_using_for_php_devel
 					  "\n"
 					  (if (use-region-p)
 						  (buffer-substring-no-properties (region-beginning) (region-end))))))
-  (let ((default-directory "/home/user/p/php_aitun/"))
+  (let ((default-directory "~/p/aitun/"))
 	(let ((proc (make-process
 				 :name "aitunnel"
 				 :buffer "llm"
@@ -1809,6 +1810,7 @@ again will unset 'selective-display' by setting it to 0."
 ** View mode
 https://www.emacs.dyerdwelling.family/emacs/20250731123820-emacs--discovering-view-mode-emacss-hidden-modal-editing-gem/
 #+begin_src emacs-lisp
+  (setq view-mode-map (make-sparse-keymap))
   ;; Enable view-mode for files by default
   (add-hook 'find-file-hook
             (lambda ()
@@ -1858,7 +1860,7 @@ https://www.emacs.dyerdwelling.family/emacs/20250731123820-emacs--discovering-vi
     (define-key view-mode-map (kbd "G") 'end-of-buffer)
 
     ;; Other bespoke bindings
-    (define-key view-mode-map (kbd ";") 'other-window)
+    (define-key view-mode-map (kbd "b") 'switch-to-buffer)
     (define-key view-mode-map (kbd "K") 'kill-current-buffer)
     (define-key view-mode-map (kbd "SPC") 'nil))
 
@@ -2065,7 +2067,6 @@ C-w Отобразить буфер с определением выбранно
   (setq company-fuzzy-trigger-symbols '("." "->" "<" "\"" "'" "@"))
 #+end_src
 
-
 ** Magit
 #+begin_src emacs-lisp :tangle no
   (use-package magit
@@ -2074,7 +2075,7 @@ C-w Отобразить буфер с определением выбранно
     )
 #+end_src
 ** Casual
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
 (require 'casual-suite)
 (keymap-set calc-mode-map "C-o" #'casual-calc-tmenu)
 (keymap-set dired-mode-map "C-o" #'casual-dired-tmenu)

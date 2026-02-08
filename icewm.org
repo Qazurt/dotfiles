@@ -1,0 +1,99 @@
+* icewm
+#+begin_src bash :tangle ~/.xinitrc
+xrdb .Xresources
+xcape -e 'Shift_R=Control_L|Alt_R|0'
+xcape -e 'Shift_L=Control_L|Alt_R|9'
+imwheel --kill
+~/.icewm/walls/change_wallpaper.sh &
+icewm
+#+end_src
+
+#+begin_src bash :tangle ~/.icewm/walls/change_wallpaper.sh
+#!/bin/bash
+
+# Путь к папке с обоями (измените на свой)
+WALLPAPER_DIR="$HOME/.icewm/walls"
+
+# Цикл для автоматической смены каждые 10 минут (600 секунд)
+while true; do
+    # Выбираем случайное изображение (поддерживает jpg, jpeg, png, gif)
+    WALLPAPER=$(find "$WALLPAPER_DIR" -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" \) | shuf -n 1)
+
+    if [ -n "$WALLPAPER" ]; then
+        # Устанавливаем обои: --bg-scale масштабирует под экран, --bg-fill заполняет, --bg-max сохраняет пропорции
+        feh --bg-fill "$WALLPAPER"  # Или --bg-fill для заполнения без искажений
+        echo "Обои установлены: $WALLPAPER"
+    else
+        echo "Ошибка: Нет изображений в $WALLPAPER_DIR"
+        break
+    fi
+
+    # Ждем 10 минут
+    sleep 600
+done
+#+end_src
+
+#+begin_src bash :tangle ~/.icewm/prefoverride
+EdgeSwitch=1
+EdgeSwitchDelay=600
+ContinuousEdgeSwitch=0
+KeySysWorkspace10TakeWin=""
+KeySysWorkspace9TakeWin=""
+KeySysAddressBar=""
+#DesktopBackgroundScaled=1
+#DesktopBackgroundImage="~/.icewm/PaintedbyLight.png"
+HugeIconSize=64
+LargeIconSize=48
+SmallIconSize=32
+TaskBarShowMailboxStatus=0
+TimeFormat="%H:%M"
+TaskBarShowNetStatus=0
+TaskBarShowCPUStatus=0
+TaskBarShowMEMStatus=0
+TaskBarAutoHide=1
+TaskbarButtonWidthDivisor=15
+#+end_src
+
+#+begin_src bash :tangle ~/.icewm/keys
+# This is an example for icewm 4.0.0 hotkey definition file.
+# It will be installed as /usr/share/icewm/keys.
+# Place your variants in /etc/icewm or in $HOME/.icewm since
+# modifications to this file will be overwritten when you reinstall icewm.
+#
+# A list of all valid keyboard symbols can be found in
+# /usr/include/X11/keysymdef.h, XF86keysym.h, ...
+# Omit the XK_ prefixs and replace XF86XK_ prefixes by XF86.
+# Valid modifiers are Alt, AltGr, Ctrl, Shift, Meta, Super and Hyper.
+#
+# key "Alt+Ctrl+t"            xterm
+# key "Alt+Ctrl+b"            xdg-open about:blank
+# key "Alt+Ctrl+s"            xdg-open https://www.google.com
+
+# key "Super+KP_Subtract"     amixer sset Master 5%-
+# key "Super+KP_Add"          amixer sset Master 5%+
+
+# "Multimedia key" bindings for Xorg. Gather the keycodes of your
+# advanced function keys by watching the output of the xev command
+# whilst pressing those keys and map those symbols using xmodmap.
+# Note that some of these may interfere with other listeners,
+# like systemd for the suspend key events.
+#
+# key "XF86Standby"         /bin/sh -c "{ test -e /run/systemd/system && systemctl suspend; } ||:"
+# key "XF86Sleep"           /bin/sh -c "{ test -e /run/systemd/system && systemctl suspend; } ||:"
+# key "XF86AudioLowerVolume"  amixer sset Master 5%-
+# key "XF86AudioRaiseVolume"  amixer sset Master 5%+
+# key "XF86AudioMute"         amixer sset Master toggle
+# key "XF86HomePage"          xdg-open about:blank
+# key "XF86Search"            xdg-open https://www.google.com
+# key "XF86Eject"             eject
+#key "XF86Calculator"        /bin/sh -c "gnome-calculator || xcalc || ( type bc >/dev/null 2>&1 && xterm -e bc -l)"
+
+# switchkey "Super+p"         icewm-menu-xrandr
+key "Ctrl+Alt+9" ~/.emacs.d/set_us.sh
+key "Ctrl+Alt+0" ~/.emacs.d/set_rus.sh
+key "Super+p" pavucontrol
+key "Super+e" pcmanfm
+key "Super+x" ~/.local/emacs-latest/bin/emacs
+key "Super+t" xterm
+key "Super+c" ~/.local/ungoogled-chromium/chrome
+#+end_src
