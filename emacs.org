@@ -241,6 +241,7 @@ xcape -e 'Shift_L=Control_L|Alt_R|9'
 добавить в ~/.xsessionrc
 
 #+begin_src bash :tangle ~/.xsessionrc :comments no
+#+begin_src bash :tangle no :comments no
 #PATH=/home/user/.local/bin:/home/user/.local/ungoogled-chromium:$PATH
 xrdb ~/.Xresources
 
